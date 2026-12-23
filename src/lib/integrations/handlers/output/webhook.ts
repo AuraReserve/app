@@ -8,6 +8,7 @@
 import { createHmac } from "crypto";
 import { BaseOutputHandler } from "../../base-handler";
 import type { ExecutionResult, StoreEntryContext, ValidationResult } from "../../types";
+import { safeFetch } from "@/lib/safe-fetch";
 
 interface WebhookOutputConfig {
   url: string;
@@ -124,7 +125,7 @@ export class WebhookOutputHandler extends BaseOutputHandler {
       const timeout = setTimeout(() => controller.abort(), config.timeoutMs || 10000);
 
       try {
-        const response = await fetch(config.url, {
+        const response = await safeFetch(config.url, {
           method: config.method || "POST",
           headers,
           body: payloadString,

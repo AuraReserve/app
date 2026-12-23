@@ -62,4 +62,17 @@ describe("proxy authentication enforcement", () => {
     expect(signupResponse.status).toBe(200);
     expect(signupResponse.headers.get("location")).toBeNull();
   });
+
+  it.each([
+    "/auth/forgot-password",
+    "/auth/reset-password?token=abc",
+    "/auth/verify-email?token=abc",
+    "/auth/two-factor",
+    "/verify/my-space/my-stream",
+  ])("allows signed-out visitors on %s", async (path) => {
+    const response = await proxyHandler(createRequest(`https://app.aura.test${path}`));
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("location")).toBeNull();
+  });
 });

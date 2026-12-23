@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { createPublicClient, http, parseAbi, formatUnits } from "viem";
+import { getSession } from "@/lib/auth-utils";
+import { safeFetch } from "@/lib/safe-fetch";
 
 const ADDRESS_REGEX = /^0x[a-fA-F0-9]{40}$/;
 const ERC20_ABI = parseAbi([
@@ -19,6 +21,11 @@ interface BalanceRequest {
 
 export async function POST(request: Request) {
   try {
+    const session = await getSession();
+    if (!session?.user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const body = (await request.json()) as BalanceRequest;
     const rpcUrl = typeof body.rpcUrl === "string" ? body.rpcUrl.trim() : "";
     const walletAddress = typeof body.walletAddress === "string" ? body.walletAddress.trim() : "";
@@ -51,7 +58,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "tokenAddress must be a valid 0x address" }, { status: 400 });
     }
 
-    const client = createPublicClient({ transport: http(rpcUrl) });
+    const client = createPublicClient({ transport: http(rpcUrl, { fetchFn: safeFetch }) });
 
     // Native currency balance (no token address)
     if (!tokenAddress && fetchType === "wallet_balance") {

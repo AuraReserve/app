@@ -16,6 +16,7 @@ import {
   getSignerEnvVars,
   type SupportedBlockchain,
 } from "@/lib/blockchain";
+import { safeFetch } from "@/lib/safe-fetch";
 
 interface BlockchainOutputConfig {
   blockchain?: SupportedBlockchain;
@@ -141,8 +142,8 @@ export class BlockchainOutputHandler extends BaseOutputHandler {
       },
     };
     const account = privateKeyToAccount(normalizePrivateKey(signerKey));
-    const walletClient = createWalletClient({ chain, account, transport: http(config.rpcUrl) });
-    const publicClient = createPublicClient({ chain, transport: http(config.rpcUrl) });
+    const walletClient = createWalletClient({ chain, account, transport: http(config.rpcUrl, { fetchFn: safeFetch }) });
+    const publicClient = createPublicClient({ chain, transport: http(config.rpcUrl, { fetchFn: safeFetch }) });
 
     try {
       if (config.writeMode === "por_value") {

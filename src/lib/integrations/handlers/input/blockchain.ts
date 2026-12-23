@@ -9,6 +9,7 @@ import { BaseInputHandler } from "../../base-handler";
 import type { InputResult, ValidationResult } from "../../types";
 import { createPublicClient, http, formatUnits, parseAbi } from "viem";
 import type { Abi } from "viem";
+import { safeFetch } from "@/lib/safe-fetch";
 
 type BlockchainNetwork = "ethereum" | "avalanche";
 type BlockchainFetchType = "wallet_balance" | "total_supply" | "contract_read";
@@ -155,7 +156,7 @@ export class BlockchainInputHandler extends BaseInputHandler {
     }
 
     try {
-      const client = createPublicClient({ transport: http(config.rpcUrl) });
+      const client = createPublicClient({ transport: http(config.rpcUrl, { fetchFn: safeFetch }) });
 
       // Native currency balance (no token address, wallet_balance mode)
       if (config.fetchType === "wallet_balance" && !config.tokenAddress) {

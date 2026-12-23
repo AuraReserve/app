@@ -1,11 +1,18 @@
 import { NextResponse } from "next/server";
 import { createPublicClient, http, parseAbi } from "viem";
+import { getSession } from "@/lib/auth-utils";
+import { safeFetch } from "@/lib/safe-fetch";
 
 const ADDRESS_REGEX = /^0x[a-fA-F0-9]{40}$/;
 const ERC20_DECIMALS_ABI = parseAbi(["function decimals() view returns (uint8)"]);
 
 export async function POST(request: Request) {
   try {
+    const session = await getSession();
+    if (!session?.user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const body = (await request.json()) as { rpcUrl?: unknown; tokenAddress?: unknown };
     const rpcUrl = typeof body.rpcUrl === "string" ? body.rpcUrl.trim() : "";
     const tokenAddress = typeof body.tokenAddress === "string" ? body.tokenAddress.trim() : "";
@@ -27,7 +34,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "tokenAddress must be a valid 0x address" }, { status: 400 });
     }
 
-    const client = createPublicClient({ transport: http(rpcUrl) });
+    const client = createPublicClient({ transport: http(rpcUrl, { fetchFn: safeFetch }) });
     const decimals = await client.readContract({
       address: tokenAddress as `0x${string}`,
       abi: ERC20_DECIMALS_ABI,

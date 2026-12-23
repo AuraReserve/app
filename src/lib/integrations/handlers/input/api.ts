@@ -7,6 +7,7 @@
 
 import { BaseInputHandler } from "../../base-handler";
 import type { InputResult, ValidationResult } from "../../types";
+import { safeFetch } from "@/lib/safe-fetch";
 
 type ApiAuthType = "none" | "bearer" | "basic" | "api_key";
 
@@ -147,7 +148,7 @@ export class ApiInputHandler extends BaseInputHandler {
           requestInit.body = config.bodyTemplate;
         }
 
-        const response = await fetch(config.url, requestInit);
+        const response = await safeFetch(config.url, requestInit);
         const responseBody = await response.json().catch(() => null);
 
         if (!response.ok) {

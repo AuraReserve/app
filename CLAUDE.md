@@ -20,7 +20,6 @@ aura-reserve/
 ├── prisma/                 # Database schema, migrations, seed
 ├── tests/                  # Unit and integration tests
 ├── public/                 # Static assets
-├── docs/                   # Documentation
 ├── package.json
 ├── tsconfig.json
 ├── next.config.ts
